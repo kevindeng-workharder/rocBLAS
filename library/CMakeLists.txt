@@ -61,10 +61,15 @@ function( rocblas_library_settings lib_target_ )
   )
 
   # GCC or hip-clang needs specific flags to turn on f16c intrinsics
-  target_compile_options( ${lib_target_} PRIVATE -mf16c )
+  if(NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "riscv64")
+    target_compile_options( ${lib_target_} PRIVATE -mf16c )
+  endif()
 
   # Do not allow Variable Length Arrays (use unique_ptr instead)
   target_compile_options( ${lib_target_} PRIVATE -Werror=vla )
+
+  # Force HIP compilation mode for rocBLAS source files (they use __device__/__host__/kernel launches)
+  target_compile_options( ${lib_target_} PRIVATE -xhip --offload-arch=gfx1101 --hip-device-lib-path=/opt/rocm-riscv/amdgcn/bitcode )
 
   target_compile_definitions( ${lib_target_} PRIVATE ROCM_USE_FLOAT16 ROCBLAS_INTERNAL_API ROCBLAS_BETA_FEATURES_API )
 

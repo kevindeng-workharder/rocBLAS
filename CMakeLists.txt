@@ -141,7 +141,12 @@ endif()
 
 # if 'target_list' is empty, then compile does not support the gpu arch passed as an argument.
 if(target_list STREQUAL "")
-  message(FATAL_ERROR "Unsupported target ${AMDGPU_TARGETS} by compiler, List of supported targets:  ${SUPPORTED_TARGETS}")
+  if(CMAKE_CROSSCOMPILING)
+    message(STATUS "Cross-compiling: skipping GPU arch check, using ${AMDGPU_TARGETS}")
+    set(target_list "${AMDGPU_TARGETS}")
+  else()
+    message(FATAL_ERROR "Unsupported target ${AMDGPU_TARGETS} by compiler, List of supported targets:  ${SUPPORTED_TARGETS}")
+  endif()
 endif()
 
 # must FORCE set this AMDGPU_TARGETS before any find_package( hip ...), via tensile or in this file
